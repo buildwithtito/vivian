@@ -1,0 +1,980 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vivian Audu — Video Editor & Content Creator</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Playfair Display Italic (Cursive Logo), Plus Jakarta Sans (Apple-grade UI), JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Playfair+Display:ital,wght@0,600;1,600;1,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        obsidian: '#09090B',
+                        surface: '#111114',
+                        mutedText: '#A1A1AA',
+                        hairline: 'rgba(255, 255, 255, 0.1)',
+                        vivPink: '#FF3B8B',
+                        vivPinkHover: '#FF63A4',
+                    },
+                    fontFamily: {
+                        sans: ['Plus Jakarta Sans', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+                        script: ['Playfair Display', 'Georgia', 'serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #09090B;
+            color: #FFFFFF;
+            font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+            overflow-x: hidden;
+        }
+
+        /* Seamless Horizontal Edge Vignette Masks */
+        .marquee-edge-mask {
+            mask-image: linear-gradient(to right, transparent 0%, #000000 10%, #000000 90%, transparent 100%);
+            -webkit-mask-image: linear-gradient(to right, transparent 0%, #000000 10%, #000000 90%, transparent 100%);
+        }
+
+        /* Mathematically Seamless Counter-Scrolling Marquee Keyframes */
+        @keyframes scrollRight {
+            0% {
+                transform: translate3d(-50%, 0, 0);
+            }
+            100% {
+                transform: translate3d(0%, 0, 0);
+            }
+        }
+
+        @keyframes scrollLeft {
+            0% {
+                transform: translate3d(0%, 0, 0);
+            }
+            100% {
+                transform: translate3d(-50%, 0, 0);
+            }
+        }
+
+        .marquee-track-top {
+            display: flex;
+            flex-wrap: nowrap;
+            width: max-content;
+            animation: scrollRight 28s linear infinite;
+            will-change: transform;
+        }
+
+        .marquee-track-bottom {
+            display: flex;
+            flex-wrap: nowrap;
+            width: max-content;
+            animation: scrollLeft 18s linear infinite;
+            will-change: transform;
+        }
+
+        .marquee-wrapper:hover .marquee-track-top,
+        .marquee-wrapper:hover .marquee-track-bottom {
+            animation-play-state: paused;
+        }
+
+        /* Staggered Entrance Choreography for Marquee Video Cards */
+        .marquee-card-entrance {
+            opacity: 0;
+            transform: translateY(16px) scale(0.97);
+            transition: opacity 0.85s cubic-bezier(0.16, 1, 0.3, 1), transform 0.85s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .marquee-card-entrance.entered {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+        }
+
+        /* Pure Label-Free Portrait Video Cards (Dimmed Cinema Framing on Obsidian) */
+        .marquee-video-frame {
+            opacity: 0.42;
+            filter: contrast(1.04) saturate(0.88);
+            transition: opacity 0.45s cubic-bezier(0.16, 1, 0.3, 1), filter 0.45s cubic-bezier(0.16, 1, 0.3, 1), transform 0.45s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.35s ease;
+        }
+
+        .marquee-video-frame:hover {
+            opacity: 0.94;
+            filter: contrast(1.06) saturate(1.08);
+            transform: scale(1.03);
+            border-color: rgba(255, 59, 139, 0.55);
+        }
+
+        /* Sequential Hero Text & Button Choreography */
+        .hero-seq {
+            opacity: 0;
+            transform: translateY(18px);
+            transition: opacity 0.85s cubic-bezier(0.16, 1, 0.3, 1), transform 0.85s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .hero-seq.is-visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Scroll-Up Reveal Animation for Story & Portfolio Sections */
+        .scroll-reveal {
+            opacity: 0;
+            transform: translateY(32px);
+            transition: opacity 0.9s cubic-bezier(0.16, 1, 0.3, 1), transform 0.9s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .scroll-reveal.in-view {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Compact Stacked-Depth Photo Carousel Transitions */
+        .stack-card {
+            position: absolute;
+            inset: 0;
+            border-radius: 1.5rem;
+            overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            background-color: #111114;
+            transition:
+                transform 0.65s cubic-bezier(0.22, 1, 0.36, 1),
+                opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1),
+                filter 0.65s cubic-bezier(0.22, 1, 0.36, 1),
+                box-shadow 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+            will-change: transform, opacity;
+            user-select: none;
+        }
+
+        /* Hide Native Scrollbar on Portfolio Tracks */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+
+        /* Tabular Figures for Clean Numeric Alignment */
+        .tabular-metrics {
+            font-variant-numeric: tabular-nums;
+        }
+
+        /* Portfolio Card Hover Lift */
+        .portfolio-card {
+            transition: transform 0.45s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.35s ease, box-shadow 0.45s ease;
+        }
+
+        .portfolio-card:hover {
+            transform: translateY(-4px);
+            border-color: rgba(255, 59, 139, 0.45);
+            box-shadow: 0 24px 48px -20px rgba(0, 0, 0, 0.85);
+        }
+    </style>
+</head>
+<body class="bg-obsidian text-white antialiased selection:bg-vivPink selection:text-white">
+
+    <!-- 1. MINIMALIST FIXED NAVBAR (LEFT: CURSIVE 'Vivian Audu' | RIGHT: INSTAGRAM & TIKTOK ONLY) -->
+    <header id="navbar" class="fixed top-0 left-0 right-0 z-50 px-6 md:px-14 py-4 bg-obsidian/85 backdrop-blur-md border-b border-white/[0.08] hero-seq">
+        <div class="max-w-7xl mx-auto flex items-center justify-between">
+            <!-- Cursive Script Wordmark (NO period/full stop) -->
+            <a href="#top" aria-label="Vivian Audu Home" class="font-script italic font-semibold text-2xl sm:text-3xl tracking-tight leading-none select-none hover:opacity-85 transition-opacity">
+                <span class="text-white">Vivian</span> <span class="text-vivPink">Audu</span>
+            </a>
+
+            <!-- Icon-Only Social Links (Instagram & TikTok Only) -->
+            <nav aria-label="Social Media" class="flex items-center gap-3">
+                <a href="https://instagram.com" target="_blank" rel="noopener noreferrer" aria-label="Vivian Audu on Instagram"
+                   class="w-9 h-9 rounded-full border border-white/15 bg-surface flex items-center justify-center text-zinc-300 hover:border-vivPink hover:text-vivPink transition-colors duration-300">
+                    <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24">
+                        <path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/>
+                    </svg>
+                </a>
+
+                <a href="https://tiktok.com" target="_blank" rel="noopener noreferrer" aria-label="Vivian Audu on TikTok"
+                   class="w-9 h-9 rounded-full border border-white/15 bg-surface flex items-center justify-center text-zinc-300 hover:border-vivPink hover:text-vivPink transition-colors duration-300">
+                    <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24">
+                        <path d="M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.3 1.75-.21.72-.15 1.5.15 2.18.3.69.86 1.25 1.56 1.55.7.31 1.51.34 2.24.11.75-.22 1.41-.75 1.81-1.42.36-.59.54-1.29.54-1.99V.02z"/>
+                    </svg>
+                </a>
+            </nav>
+        </div>
+    </header>
+
+    <!-- 2. FULL-VIEWPORT DARK OBSIDIAN HERO GALLERY -->
+    <main id="top">
+        <section class="min-h-screen lg:h-screen flex flex-col justify-between pt-20 pb-7 overflow-hidden relative border-b border-white/[0.08]">
+
+            <!-- TOP MARQUEE TRACK: SEAMLESS INFINITE PORTRAIT REELS (SCROLLING LEFT-TO-RIGHT) -->
+           <div aria-label="Throwback Video Marquee" class="marquee-wrapper w-full relative pt-2">
+                <div class="marquee-edge-mask w-full overflow-hidden">
+                    <div id="top-marquee-track" class="marquee-track-top flex w-max">
+                        <!-- Two identical flex halves injected via JS for mathematically seamless -50% loop -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- CENTERPIECE BAND: CURSIVE NAME | PINK VERTICAL LINE | ROLE + METRICS + BOOK A CALL -->
+            <div aria-label="Vivian Audu Overview" class="relative z-20 max-w-7xl w-full mx-auto px-6 md:px-14 py-8 lg:py-4 my-auto">
+                <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-7 lg:gap-10">
+                    
+                    <!-- Left Identity: Cursive 'Vivian Audu' | Pink Vertical Line | Title (NO Period, NO Dot) -->
+                    <div class="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-5 tracking-tight">
+                        <h1 id="hero-name" class="hero-seq font-script italic font-semibold text-4xl sm:text-5xl xl:text-[54px] leading-none">
+                            <span class="text-white">Vivian</span> <span class="text-vivPink">Audu</span>
+                        </h1>
+
+                        <!-- Pink Vertical Hairline Divider -->
+                        <span id="hero-divider" aria-hidden="true" class="hero-seq hidden sm:inline-block w-[2px] h-9 bg-vivPink rounded-full"></span>
+
+                        <p id="hero-role" class="hero-seq text-base sm:text-lg xl:text-xl font-medium text-zinc-300 leading-snug">
+                            Video Editor &amp; Content Creator
+                        </p>
+                    </div>
+
+                    <!-- Right Cluster: One-by-One Metrics + Book a Call CTA -->
+                    <div class="flex flex-col items-start lg:items-end gap-5">
+                        
+                        <!-- Three Tabular Proof Metrics -->
+                        <div class="tabular-metrics flex flex-wrap items-center gap-6 sm:gap-9">
+                            <div id="metric-1" class="hero-seq">
+                                <p class="text-2xl sm:text-3xl font-bold text-white tracking-tight leading-none">
+                                    5.8K<span class="text-vivPink">+</span>
+                                </p>
+                                <p class="text-[10px] font-mono uppercase tracking-[0.18em] text-zinc-400 mt-1.5">
+                                    Community
+                                </p>
+                            </div>
+
+                            <div class="w-px h-8 bg-white/12"></div>
+
+                            <div id="metric-2" class="hero-seq">
+                                <p class="text-2xl sm:text-3xl font-bold text-white tracking-tight leading-none">
+                                    3M<span class="text-vivPink">+</span>
+                                </p>
+                                <p class="text-[10px] font-mono uppercase tracking-[0.18em] text-zinc-400 mt-1.5">
+                                    Views Generated
+                                </p>
+                            </div>
+
+                            <div class="w-px h-8 bg-white/12"></div>
+
+                            <div id="metric-3" class="hero-seq">
+                                <p class="text-2xl sm:text-3xl font-bold text-white tracking-tight leading-none">
+                                    100<span class="text-vivPink">+</span>
+                                </p>
+                                <p class="text-[10px] font-mono uppercase tracking-[0.18em] text-zinc-400 mt-1.5">
+                                    Projects
+                                </p>
+                            </div>
+                        </div>
+
+                        <!-- Minimalist Apple-Style 'Book a Call' Button -->
+                        <div id="hero-cta-wrap" class="hero-seq">
+                            <button type="button" onclick="openBookingModal()"
+                                    class="group inline-flex items-center gap-2.5 px-6 py-2.5 rounded-full bg-vivPink text-white font-semibold text-xs sm:text-sm tracking-wide hover:bg-white hover:text-obsidian transition-colors duration-300">
+                                <span>Book a Call</span>
+                                <span class="transition-transform duration-300 group-hover:translate-x-0.5">&rarr;</span>
+                            </button>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+
+            <!-- BOTTOM MARQUEE TRACK: SEAMLESS INFINITE PORTRAIT REELS (SCROLLING RIGHT-TO-LEFT) -->
+            <div aria-label="Current Video Marquee" class="marquee-wrapper w-full relative pb-1">
+                <div class="marquee-edge-mask w-full overflow-hidden">
+                    <div id="bottom-marquee-track" class="marquee-track-bottom flex w-max">
+                        <!-- Two identical flex halves injected via JS for mathematically seamless -50% loop -->
+                    </div>
+                </div>
+            </div>
+
+        </section>
+
+        <!-- 3. STORY SECTION (TWO ALTERNATING SPLIT CHAPTERS WITH COMPACT STACKED-DEPTH CAROUSELS) -->
+        <section id="story" class="py-28 md:py-36 px-6 md:px-14 max-w-7xl mx-auto space-y-32 md:space-y-44">
+
+            <!-- CHAPTER 01: TEXT ON LEFT | COMPACT STACKED THROWBACK CAROUSEL ON RIGHT -->
+            <div class="scroll-reveal grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
+                
+                <!-- Left Column: Narrative Copy -->
+                <div class="lg:col-span-6 space-y-6">
+                    <p class="text-xs font-mono uppercase tracking-[0.22em] text-vivPink">
+                        The Beginning
+                    </p>
+                    <h2 class="text-3xl sm:text-5xl font-extrabold tracking-tight text-white leading-[1.12]">
+                        Before the timeline, I was figuring out my rhythm.
+                    </h2>
+                    <div class="space-y-4 text-base sm:text-lg text-zinc-400 leading-relaxed">
+                        <p>
+                            Every creative path starts with trial, error, and resilience. Before video editing became my craft, I tried building from the ground up—running a handmade bracelet business, working shifts as an event usher and hostess, and balancing university studies at UoPeople while searching for what truly clicked.
+                        </p>
+                        <p>
+                            Through every season, music was my constant. Singing and paying attention to tempo, emotion, and timing quietly trained my ear for pacing—teaching me how a single beat or pause can make people feel something real.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Right Column: Compact Stacked-Depth Throwback Photo Carousel with Side Controls -->
+                <div class="lg:col-span-6 flex flex-col items-center justify-center">
+                    <div class="relative w-full max-w-[340px] sm:max-w-[390px] flex items-center justify-center">
+                        
+                        <!-- Left Side Navigation Arrow -->
+                        <button type="button" onclick="rotateStack('throwback', -1)" aria-label="Previous Throwback Photo"
+                                class="absolute -left-3 sm:-left-6 z-40 w-10 h-10 rounded-full bg-surface/90 backdrop-blur-md border border-white/15 flex items-center justify-center text-white hover:border-vivPink hover:text-vivPink transition-colors duration-300 shadow-lg">
+                            &larr;
+                        </button>
+
+                        <!-- Stacked Depth Stage (Active card foreground, trailing cards peek offset behind) -->
+                        <div id="stack-throwback" class="relative w-[240px] sm:w-[270px] aspect-[4/5] touch-pan-y cursor-grab active:cursor-grabbing">
+                            
+                            <!-- Slide 0 -->
+                            <figure class="stack-card" data-index="0">
+                                <img src="media/'bracelet.png"
+                                     alt="Vivian's handmade bracelet business"
+                                     class="w-full h-full object-cover pointer-events-none">
+                                <figcaption class="absolute bottom-3 left-3 right-3 px-3.5 py-2.5 rounded-xl bg-obsidian/85 backdrop-blur-md border border-white/12 text-[11px] text-zinc-200 leading-snug">
+                                    Running my handmade bracelet business — learning hustle from scratch.
+                                </figcaption>
+                            </figure>
+
+                            <!-- Slide 1 -->
+                            <figure class="stack-card" data-index="1">
+                                <img src="media/usher.png"
+                                     alt="Vivian working as an event usher and hostess"
+                                     class="w-full h-full object-cover pointer-events-none">
+                                <figcaption class="absolute bottom-3 left-3 right-3 px-3.5 py-2.5 rounded-xl bg-obsidian/85 backdrop-blur-md border border-white/12 text-[11px] text-zinc-200 leading-snug">
+                                    Event ushering &amp; hospitality shifts between university classes.
+                                </figcaption>
+                            </figure>
+
+                            <!-- Slide 2 -->
+                            <figure class="stack-card" data-index="2">
+                                <img src="media/music.png"
+                                     alt="Vivian singing and practicing music"
+                                     class="w-full h-full object-cover pointer-events-none">
+                                <figcaption class="absolute bottom-3 left-3 right-3 px-3.5 py-2.5 rounded-xl bg-obsidian/85 backdrop-blur-md border border-white/12 text-[11px] text-zinc-200 leading-snug">
+                                    Late-night singing sessions where my sense of rhythm began.
+                                </figcaption>
+                            </figure>
+
+                        </div>
+
+                        <!-- Right Side Navigation Arrow -->
+                        <button type="button" onclick="rotateStack('throwback', 1)" aria-label="Next Throwback Photo"
+                                class="absolute -right-3 sm:-right-6 z-40 w-10 h-10 rounded-full bg-surface/90 backdrop-blur-md border border-white/15 flex items-center justify-center text-white hover:border-vivPink hover:text-vivPink transition-colors duration-300 shadow-lg">
+                            &rarr;
+                        </button>
+
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- CHAPTER 02 (SWAPPED SIDES): COMPACT STACKED CURRENT CAROUSEL ON LEFT | TEXT ON RIGHT (NO DUPLICATE STATS) -->
+            <div class="scroll-reveal grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
+                
+                <!-- Left Column: Compact Stacked-Depth Current Era Carousel with Side Controls -->
+                <div class="lg:col-span-6 order-2 lg:order-1 flex flex-col items-center justify-center">
+                    <div class="relative w-full max-w-[340px] sm:max-w-[390px] flex items-center justify-center">
+                        
+                        <!-- Left Side Navigation Arrow -->
+                        <button type="button" onclick="rotateStack('current', -1)" aria-label="Previous Current Photo"
+                                class="absolute -left-3 sm:-left-6 z-40 w-10 h-10 rounded-full bg-surface/90 backdrop-blur-md border border-white/15 flex items-center justify-center text-white hover:border-vivPink hover:text-vivPink transition-colors duration-300 shadow-lg">
+                            &larr;
+                        </button>
+
+                        <!-- Stacked Depth Stage -->
+                        <div id="stack-current" class="relative w-[240px] sm:w-[270px] aspect-[4/5] touch-pan-y cursor-grab active:cursor-grabbing">
+                            
+                            <!-- Slide 0 -->
+                            <figure class="stack-card" data-index="0">
+                                <img src="media/vivpic1.png"
+                                     alt="Vivian editing client videos"
+                                     class="w-full h-full object-cover pointer-events-none">
+                                <figcaption class="absolute bottom-3 left-3 right-3 px-3.5 py-2.5 rounded-xl bg-obsidian/85 backdrop-blur-md border border-white/12 text-[11px] text-zinc-200 leading-snug">
+                                    Crafting story-driven edits for creators and lifestyle brands.
+                                </figcaption>
+                            </figure>
+
+                            <!-- Slide 1 -->
+                            <figure class="stack-card" data-index="1">
+                                <img src="media/edit-class2.png"
+                                     alt="Tutor with Viv video editing education"
+                                     class="w-full h-full object-cover pointer-events-none">
+                                <figcaption class="absolute bottom-3 left-3 right-3 px-3.5 py-2.5 rounded-xl bg-obsidian/85 backdrop-blur-md border border-white/12 text-[11px] text-zinc-200 leading-snug">
+                                    Mentoring aspiring editors through Tutor with Viv.
+                                </figcaption>
+                            </figure>
+
+                            <!-- Slide 2 -->
+                            <figure class="stack-card" data-index="2">
+                                <img src="media/edit-ss.png"
+                                     alt="Vivian filming on set for brand campaigns"
+                                     class="w-full h-full object-cover pointer-events-none">
+                                <figcaption class="absolute bottom-3 left-3 right-3 px-3.5 py-2.5 rounded-xl bg-obsidian/85 backdrop-blur-md border border-white/12 text-[11px] text-zinc-200 leading-snug">
+                                    Directing and filming high-retention content on set.
+                                </figcaption>
+                            </figure>
+
+                        </div>
+
+                        <!-- Right Side Navigation Arrow -->
+                        <button type="button" onclick="rotateStack('current', 1)" aria-label="Next Current Photo"
+                                class="absolute -right-3 sm:-right-6 z-40 w-10 h-10 rounded-full bg-surface/90 backdrop-blur-md border border-white/15 flex items-center justify-center text-white hover:border-vivPink hover:text-vivPink transition-colors duration-300 shadow-lg">
+                            &rarr;
+                        </button>
+
+                    </div>
+                </div>
+
+                <!-- Right Column: Present Era Narrative Copy (Clean — No Duplicate Stat Grid Beneath) -->
+                <div class="lg:col-span-6 order-1 lg:order-2 space-y-6">
+                    <p class="text-xs font-mono uppercase tracking-[0.22em] text-vivPink">
+                        Where I Am Now
+                    </p>
+                    <h2 class="text-3xl sm:text-5xl font-extrabold tracking-tight text-white leading-[1.12]">
+                        Turning raw footage into stories people watch to the end.
+                    </h2>
+                    <div class="space-y-4 text-base sm:text-lg text-zinc-400 leading-relaxed">
+                        <p>
+                            Today, that obsession with rhythm and storytelling has grown into a community of over <span class="text-white font-semibold">5,800+ people</span> across TikTok and Instagram, with edits that have generated <span class="text-white font-semibold">3M+ organic views</span>.
+                        </p>
+                        <p>
+                            From partnering with creators and lifestyle brands across <span class="text-white font-semibold">100+ delivered projects</span> to teaching beginner editors how to master their craft through <span class="text-white font-semibold">Tutor with Viv</span>, every cut is built with clarity, emotion, and retention.
+                        </p>
+                    </div>
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- 4. PORTFOLIO SECTION (MANUAL HORIZONTAL SCROLLABLE SHORT-FORM & LONG-FORM SHOWCASES) -->
+        <section id="work" class="py-28 border-t border-white/[0.08] bg-obsidian">
+            <div class="max-w-7xl mx-auto px-6 md:px-14 space-y-24">
+                
+                <!-- Section Header -->
+                <div class="scroll-reveal max-w-2xl space-y-3">
+                    <p class="text-xs font-mono uppercase tracking-[0.22em] text-vivPink">Selected Portfolio</p>
+                    <h2 class="text-3xl sm:text-5xl font-extrabold tracking-tight text-white">
+                        Crafted for retention.
+                    </h2>
+                    <p class="text-zinc-400 text-base sm:text-lg">
+                        Scroll through short-form vertical reels and long-form YouTube edits—click any frame to watch.
+                    </p>
+                </div>
+
+                <!-- ROW 1: SHORT-FORM REELS (9:16 PORTRAIT HORIZONTAL SCROLL) -->
+                <div class="scroll-reveal space-y-6">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <h3 class="text-xl sm:text-2xl font-bold text-white tracking-tight">Short-Form Reels</h3>
+                            <p class="text-xs text-zinc-400 mt-0.5">Instagram Reels, TikTok &amp; Brand Shorts (9:16)</p>
+                        </div>
+
+                        <div class="flex items-center gap-2">
+                            <button type="button" onclick="scrollPortfolioRow('shortform-track', -1)" aria-label="Scroll Short-Form Left"
+                                    class="w-10 h-10 rounded-full border border-white/15 bg-surface flex items-center justify-center text-white hover:border-vivPink hover:text-vivPink transition-colors">
+                                &larr;
+                            </button>
+                            <button type="button" onclick="scrollPortfolioRow('shortform-track', 1)" aria-label="Scroll Short-Form Right"
+                                    class="w-10 h-10 rounded-full border border-white/15 bg-surface flex items-center justify-center text-white hover:border-vivPink hover:text-vivPink transition-colors">
+                                &rarr;
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <!-- Horizontal Scrollable Track (NOT auto-scrolling) -->
+                    <div id="shortform-track" class="flex gap-6 overflow-x-auto snap-x snap-mandatory no-scrollbar pb-2 scroll-smooth">
+                        
+                        <!-- Short-Form Item 1 -->
+                        <article onclick="openMediaLightbox('media/text-edit.mp4', 'portrait')"
+                                 class="portfolio-card snap-start shrink-0 w-[250px] sm:w-[285px] cursor-pointer group">
+                            <div class="aspect-[9/16] rounded-2xl overflow-hidden bg-surface border border-white/10 relative">
+                                <video muted loop playsinline preload="metadata"
+                                       onmouseenter="this.play()" onmouseleave="this.pause()"
+                                       class="w-full h-full object-cover">
+                                    <source src="media/text-edit.mp4" type="video/mp4">
+                                </video>
+                                <div class="absolute bottom-3 right-3 w-9 h-9 rounded-full bg-obsidian/85 backdrop-blur-md border border-white/15 flex items-center justify-center text-white group-hover:bg-vivPink group-hover:border-vivPink transition-colors">
+                                    &#9654;
+                                </div>
+                            </div>
+                            <div class="pt-3.5">
+                                <h4 class="font-bold text-white text-base group-hover:text-vivPink transition-colors">Live The Life You Want</h4>
+                                <p class="text-xs text-zinc-400 mt-0.5">Storytelling Reel &bull; Pacing &amp; Sound Design</p>
+                            </div>
+                        </article>
+
+                        <!-- Short-Form Item 2 -->
+                        <article onclick="openMediaLightbox('https://assets.mixkit.co/videos/preview/mixkit-young-woman-talking-on-a-video-call-42913-large.mp4', 'portrait')"
+                                 class="portfolio-card snap-start shrink-0 w-[250px] sm:w-[285px] cursor-pointer group">
+                            <div class="aspect-[9/16] rounded-2xl overflow-hidden bg-surface border border-white/10 relative">
+                                <video muted loop playsinline preload="metadata"
+                                       onmouseenter="this.play()" onmouseleave="this.pause()"
+                                       class="w-full h-full object-cover">
+                                    <source src="media/vivnew4.mp4" type="video/mp4">
+                                </video>
+                                <div class="absolute bottom-3 right-3 w-9 h-9 rounded-full bg-obsidian/85 backdrop-blur-md border border-white/15 flex items-center justify-center text-white group-hover:bg-vivPink group-hover:border-vivPink transition-colors">
+                                    &#9654;
+                                </div>
+                            </div>
+                            <div class="pt-3.5">
+                                <h4 class="font-bold text-white text-base group-hover:text-vivPink transition-colors">Bubu’s &amp; Books Event Recap</h4>
+                                <p class="text-xs text-zinc-400 mt-0.5">Event Highlight &bull; Dynamic Cuts</p>
+                            </div>
+                        </article>
+
+                        <!-- Short-Form Item 3 -->
+                        <article onclick="openMediaLightbox('https://assets.mixkit.co/videos/preview/mixkit-woman-applying-cream-on-her-face-39878-large.mp4', 'portrait')"
+                                 class="portfolio-card snap-start shrink-0 w-[250px] sm:w-[285px] cursor-pointer group">
+                            <div class="aspect-[9/16] rounded-2xl overflow-hidden bg-surface border border-white/10 relative">
+                                <video muted loop playsinline preload="metadata"
+                                       onmouseenter="this.play()" onmouseleave="this.pause()"
+                                       class="w-full h-full object-cover">
+                                    <source src="media/viv-edit.mp4" type="video/mp4">
+                                </video>
+                                <div class="absolute bottom-3 right-3 w-9 h-9 rounded-full bg-obsidian/85 backdrop-blur-md border border-white/15 flex items-center justify-center text-white group-hover:bg-vivPink group-hover:border-vivPink transition-colors">
+                                    &#9654;
+                                </div>
+                            </div>
+                            <div class="pt-3.5">
+                                <h4 class="font-bold text-white text-base group-hover:text-vivPink transition-colors">Building Potter’s Touch</h4>
+                                <p class="text-xs text-zinc-400 mt-0.5">Brand Documentary &bull; Clean Captions</p>
+                            </div>
+                        </article>
+
+                        <!-- Short-Form Item 4 -->
+                        <article onclick="openMediaLightbox('https://assets.mixkit.co/videos/preview/mixkit-hands-of-a-man-playing-on-a-computer-43527-large.mp4', 'portrait')"
+                                 class="portfolio-card snap-start shrink-0 w-[250px] sm:w-[285px] cursor-pointer group">
+                            <div class="aspect-[9/16] rounded-2xl overflow-hidden bg-surface border border-white/10 relative">
+                                <video muted loop playsinline preload="metadata"
+                                       onmouseenter="this.play()" onmouseleave="this.pause()"
+                                       class="w-full h-full object-cover">
+                                    <source src="media/vivnew4.mp4" type="video/mp4">
+                                </video>
+                                <div class="absolute bottom-3 right-3 w-9 h-9 rounded-full bg-obsidian/85 backdrop-blur-md border border-white/15 flex items-center justify-center text-white group-hover:bg-vivPink group-hover:border-vivPink transition-colors">
+                                    &#9654;
+                                </div>
+                            </div>
+                            <div class="pt-3.5">
+                                <h4 class="font-bold text-white text-base group-hover:text-vivPink transition-colors">Work Day In My Life</h4>
+                                <p class="text-xs text-zinc-400 mt-0.5">Creator Vlog &bull; Beat-Synced Transitions</p>
+                            </div>
+                        </article>
+
+                        <!-- Short-Form Item 5 -->
+                        <article onclick="openMediaLightbox('https://assets.mixkit.co/videos/preview/mixkit-woman-dancing-under-neon-lights-40035-large.mp4', 'portrait')"
+                                 class="portfolio-card snap-start shrink-0 w-[250px] sm:w-[285px] cursor-pointer group">
+                            <div class="aspect-[9/16] rounded-2xl overflow-hidden bg-surface border border-white/10 relative">
+                                <video muted loop playsinline preload="metadata"
+                                       onmouseenter="this.play()" onmouseleave="this.pause()"
+                                       class="w-full h-full object-cover">
+                                    <source src="https://assets.mixkit.co/videos/preview/mixkit-woman-dancing-under-neon-lights-40035-large.mp4" type="video/mp4">
+                                </video>
+                                <div class="absolute bottom-3 right-3 w-9 h-9 rounded-full bg-obsidian/85 backdrop-blur-md border border-white/15 flex items-center justify-center text-white group-hover:bg-vivPink group-hover:border-vivPink transition-colors">
+                                    &#9654;
+                                </div>
+                            </div>
+                            <div class="pt-3.5">
+                                <h4 class="font-bold text-white text-base group-hover:text-vivPink transition-colors">Dad’s Reaction Vlog</h4>
+                                <p class="text-xs text-zinc-400 mt-0.5">Personal Story &bull; Emotional Pacing</p>
+                            </div>
+                        </article>
+
+                    </div>
+                </div>
+
+                <!-- ROW 2: LONG-FORM YOUTUBE EDITS (16:9 WIDESCREEN HORIZONTAL SCROLL) -->
+                <div class="scroll-reveal space-y-6 pt-6 border-t border-white/[0.08]">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <h3 class="text-xl sm:text-2xl font-bold text-white tracking-tight">Long-Form YouTube Edits</h3>
+                            <p class="text-xs text-zinc-400 mt-0.5">Deep-Dive Vlogs, Podcasts &amp; Creator Episodes (16:9)</p>
+                        </div>
+
+                        <div class="flex items-center gap-2">
+                            <button type="button" onclick="scrollPortfolioRow('longform-track', -1)" aria-label="Scroll Long-Form Left"
+                                    class="w-10 h-10 rounded-full border border-white/15 bg-surface flex items-center justify-center text-white hover:border-vivPink hover:text-vivPink transition-colors">
+                                &larr;
+                            </button>
+                            <button type="button" onclick="scrollPortfolioRow('longform-track', 1)" aria-label="Scroll Long-Form Right"
+                                    class="w-10 h-10 rounded-full border border-white/15 bg-surface flex items-center justify-center text-white hover:border-vivPink hover:text-vivPink transition-colors">
+                                &rarr;
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Horizontal Scrollable Widescreen Track -->
+                    <div id="longform-track" class="flex gap-6 overflow-x-auto snap-x snap-mandatory no-scrollbar pb-2 scroll-smooth">
+                        
+                        <!-- Long-Form Item 1 -->
+                        <article onclick="openMediaLightbox('media/viv-edit.mp4', 'landscape')"
+                                 class="portfolio-card snap-start shrink-0 w-[310px] sm:w-[440px] cursor-pointer group">
+                            <div class="aspect-video rounded-2xl overflow-hidden bg-surface border border-white/10 relative">
+                                <video muted loop playsinline preload="metadata"
+                                       onmouseenter="this.play()" onmouseleave="this.pause()"
+                                       class="w-full h-full object-cover">
+                                    <source src="media/viv-edit.mp4" type="video/mp4">
+                                </video>
+                                <div class="absolute bottom-3 right-3 w-10 h-10 rounded-full bg-obsidian/85 backdrop-blur-md border border-white/15 flex items-center justify-center text-white group-hover:bg-vivPink group-hover:border-vivPink transition-colors">
+                                    &#9654;
+                                </div>
+                            </div>
+                            <div class="pt-3.5 flex items-baseline justify-between gap-4">
+                                <div>
+                                    <h4 class="font-bold text-white text-base group-hover:text-vivPink transition-colors">A Week In My Creative Studio</h4>
+                                    <p class="text-xs text-zinc-400 mt-0.5">YouTube Vlog &bull; Multi-Cam &amp; Narrative Arc</p>
+                                </div>
+                                <span class="text-[11px] font-mono text-zinc-500 shrink-0">14:28</span>
+                            </div>
+                        </article>
+
+                        <!-- Long-Form Item 2 -->
+                        <article onclick="openMediaLightbox('https://assets.mixkit.co/videos/preview/mixkit-young-woman-talking-on-a-video-call-42913-large.mp4', 'landscape')"
+                                 class="portfolio-card snap-start shrink-0 w-[310px] sm:w-[440px] cursor-pointer group">
+                            <div class="aspect-video rounded-2xl overflow-hidden bg-surface border border-white/10 relative">
+                                <video muted loop playsinline preload="metadata"
+                                       onmouseenter="this.play()" onmouseleave="this.pause()"
+                                       class="w-full h-full object-cover">
+                                    <source src="https://assets.mixkit.co/videos/preview/mixkit-young-woman-talking-on-a-video-call-42913-large.mp4" type="video/mp4">
+                                </video>
+                                <div class="absolute bottom-3 right-3 w-10 h-10 rounded-full bg-obsidian/85 backdrop-blur-md border border-white/15 flex items-center justify-center text-white group-hover:bg-vivPink group-hover:border-vivPink transition-colors">
+                                    &#9654;
+                                </div>
+                            </div>
+                            <div class="pt-3.5 flex items-baseline justify-between gap-4">
+                                <div>
+                                    <h4 class="font-bold text-white text-base group-hover:text-vivPink transition-colors">Founder Conversations &amp; Podcast Cut</h4>
+                                    <p class="text-xs text-zinc-400 mt-0.5">Long-Form Episode &bull; B-Roll &amp; Audio Mastering</p>
+                                </div>
+                                <span class="text-[11px] font-mono text-zinc-500 shrink-0">26:10</span>
+                            </div>
+                        </article>
+
+                        <!-- Long-Form Item 3 -->
+                        <article onclick="openMediaLightbox('https://assets.mixkit.co/videos/preview/mixkit-woman-applying-cream-on-her-face-39878-large.mp4', 'landscape')"
+                                 class="portfolio-card snap-start shrink-0 w-[310px] sm:w-[440px] cursor-pointer group">
+                            <div class="aspect-video rounded-2xl overflow-hidden bg-surface border border-white/10 relative">
+                                <video muted loop playsinline preload="metadata"
+                                       onmouseenter="this.play()" onmouseleave="this.pause()"
+                                       class="w-full h-full object-cover">
+                                    <source src="https://assets.mixkit.co/videos/preview/mixkit-woman-applying-cream-on-her-face-39878-large.mp4" type="video/mp4">
+                                </video>
+                                <div class="absolute bottom-3 right-3 w-10 h-10 rounded-full bg-obsidian/85 backdrop-blur-md border border-white/15 flex items-center justify-center text-white group-hover:bg-vivPink group-hover:border-vivPink transition-colors">
+                                    &#9654;
+                                </div>
+                            </div>
+                            <div class="pt-3.5 flex items-baseline justify-between gap-4">
+                                <div>
+                                    <h4 class="font-bold text-white text-base group-hover:text-vivPink transition-colors">How I Structure High-Retention Edits</h4>
+                                    <p class="text-xs text-zinc-400 mt-0.5">Tutorial Breakdown &bull; Screen Callouts &amp; Pacing</p>
+                                </div>
+                                <span class="text-[11px] font-mono text-zinc-500 shrink-0">18:45</span>
+                            </div>
+                        </article>
+
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+    </main>
+
+    <!-- BOOKING MODAL FOR 'BOOK A CALL' CTA -->
+    <div id="booking-modal" class="fixed inset-0 z-[100] bg-black/85 backdrop-blur-md hidden items-center justify-center p-4">
+        <div class="bg-surface border border-white/12 rounded-3xl max-w-md w-full p-7 sm:p-8 relative space-y-6 shadow-2xl">
+            <button type="button" onclick="closeBookingModal()" aria-label="Close Booking Modal"
+                    class="absolute top-5 right-5 w-9 h-9 rounded-full border border-white/15 flex items-center justify-center text-zinc-400 hover:text-white hover:border-vivPink transition-colors">
+                &times;
+            </button>
+
+            <div class="space-y-2">
+                <p class="text-[10px] font-mono uppercase tracking-[0.2em] text-vivPink">Discovery &amp; Editing Inquiry</p>
+                <h2 class="text-2xl font-bold text-white tracking-tight">Book a Call with Vivian</h2>
+                <p class="text-xs sm:text-sm text-zinc-400 leading-relaxed">
+                    Schedule a 1-on-1 discovery call to discuss short-form editing packages, YouTube storytelling, or brand collaborations.
+                </p>
+            </div>
+
+            <div class="space-y-3 pt-1">
+                <a href="https://calendly.com" target="_blank" rel="noopener noreferrer"
+                   class="w-full py-3.5 px-5 rounded-full bg-vivPink text-white font-semibold text-sm flex items-center justify-center gap-2 hover:bg-white hover:text-obsidian transition-colors duration-300">
+                    <span>Open Calendly Schedule</span>
+                    <span>&rarr;</span>
+                </a>
+                <a href="https://instagram.com" target="_blank" rel="noopener noreferrer"
+                   class="w-full py-3.5 px-5 rounded-full border border-white/15 text-zinc-200 font-medium text-sm flex items-center justify-center gap-2 hover:border-vivPink hover:text-vivPink transition-colors duration-300">
+                    <span>DM on Instagram</span>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- ADAPTIVE LIGHTBOX MODAL (SUPPORTS BOTH 9:16 PORTRAIT & 16:9 LANDSCAPE VIDEOS) -->
+    <div id="media-lightbox" class="fixed inset-0 z-[100] bg-black/92 backdrop-blur-md hidden items-center justify-center p-4">
+        <button type="button" onclick="closeMediaLightbox()" aria-label="Close Video Preview"
+                class="absolute top-6 right-6 w-10 h-10 rounded-full border border-white/20 text-white hover:border-vivPink hover:text-vivPink flex items-center justify-center text-lg transition-colors">
+            &times;
+        </button>
+        <div id="lightbox-frame" class="w-full max-w-[360px] aspect-[9/16] rounded-3xl overflow-hidden border border-white/20 bg-black shadow-2xl">
+            <video id="lightbox-video-player" controls playsinline class="w-full h-full object-cover"></video>
+        </div>
+    </div>
+
+    <!-- CHOREOGRAPHY, STACKED CAROUSELS & INTERACTION SCRIPT -->
+    <script>
+        /**
+         * 5 UNIQUE THROWBACK PORTRAIT CLIPS (TOP MARQUEE)
+         * & 5 UNIQUE CURRENT PORTRAIT CLIPS (BOTTOM MARQUEE)
+         */
+        const topMarqueeVideos = [
+            'media/vivold1.mp4',
+            'media/vivold2.mp4',
+            'media/vivold3.mp4',
+            'media/vivold4.mp4',
+            'media/vivold5.mp4'
+        ];
+
+        const bottomMarqueeVideos = [
+            'media/vivnew1.mp4',
+            'media/vivnew2.mp4',
+            'media/vivnew3.mp4',
+            'media/vivnew4.mp4',
+            'media/vivnew5.mp4'
+        ];
+
+        // Build two identical equal-width flex halves so translate3d(-50%, 0, 0) loops with zero seam
+       function buildLabelFreeMarquee(containerId, videoSources) {
+            const container = document.getElementById(containerId);
+            if (!container) return;
+
+            // Double the 5 videos per half (10 cards = 1,700px) so one half is wider than a 1440px+ viewport
+            const repeatedSources = [...videoSources, ...videoSources];
+
+            const renderHalf = (isClone) => `
+                <div class="flex flex-nowrap shrink-0 items-center gap-5 pr-5" ${isClone ? 'aria-hidden="true"' : ''}>
+                    ${repeatedSources.map((src, idx) => `
+                        <div data-card-index="${idx % videoSources.length}"
+                            onclick="openMediaLightbox('${src}', 'portrait')"
+                            class="marquee-card-entrance shrink-0">
+                            <div class="marquee-video-frame w-[124px] sm:w-[142px] lg:w-[150px] aspect-[9/16] rounded-2xl overflow-hidden bg-surface border border-white/10 cursor-pointer">
+                                <video autoplay loop muted playsinline preload="metadata"
+                                    class="w-full h-full object-cover pointer-events-none">
+                                    <source src="${src}" type="video/mp4">
+                                </video>
+                            </div>
+                        </div>
+                    `).join('')}
+                </div>
+            `;
+
+            container.innerHTML = renderHalf(false) + renderHalf(true);
+        }
+
+        // Compact Stacked-Depth Carousel State & Depth Renderer
+        const stackState = {
+            throwback: 0,
+            current: 0
+        };
+
+        function updateStackLayout(stackKey) {
+            const container = document.getElementById(`stack-${stackKey}`);
+            if (!container) return;
+
+            const cards = Array.from(container.querySelectorAll('.stack-card'));
+            const total = cards.length;
+            const activeIdx = stackState[stackKey];
+
+            cards.forEach((card, idx) => {
+                // Relative forward distance in circular stack (0 = active foreground, 1 = middle behind, 2 = back)
+                const rel = (idx - activeIdx + total) % total;
+
+                if (rel === 0) {
+                    // Active Foreground Card: Full scale, sharp focus, top layer
+                    card.style.zIndex = '30';
+                    card.style.opacity = '1';
+                    card.style.filter = 'brightness(1)';
+                    card.style.transform = 'translate3d(0px, 0px, 0) scale(1) rotate(0deg)';
+                    card.style.boxShadow = '0 24px 50px -12px rgba(0, 0, 0, 0.9)';
+                } else if (rel === 1) {
+                    // Second Card Peeking Behind & Offset Right
+                    card.style.zIndex = '20';
+                    card.style.opacity = '0.58';
+                    card.style.filter = 'brightness(0.75)';
+                    card.style.transform = 'translate3d(28px, 10px, 0) scale(0.89) rotate(2.5deg)';
+                    card.style.boxShadow = '0 14px 30px -12px rgba(0, 0, 0, 0.75)';
+                } else {
+                    // Third Card Tucked Deeper Behind & Offset Left
+                    card.style.zIndex = '10';
+                    card.style.opacity = '0.34';
+                    card.style.filter = 'brightness(0.55)';
+                    card.style.transform = 'translate3d(-26px, 18px, 0) scale(0.8) rotate(-2.5deg)';
+                    card.style.boxShadow = 'none';
+                }
+            });
+        }
+
+        function rotateStack(stackKey, direction) {
+            const container = document.getElementById(`stack-${stackKey}`);
+            if (!container) return;
+            const total = container.querySelectorAll('.stack-card').length;
+            stackState[stackKey] = (stackState[stackKey] + direction + total) % total;
+            updateStackLayout(stackKey);
+        }
+
+        // Enable Touch & Mouse Swipe Gestures on Stacked Carousels
+        function bindStackSwipe(stackKey) {
+            const container = document.getElementById(`stack-${stackKey}`);
+            if (!container) return;
+
+            let startX = 0;
+            let isDragging = false;
+
+            container.addEventListener('pointerdown', (e) => {
+                startX = e.clientX;
+                isDragging = true;
+            });
+
+            container.addEventListener('pointerup', (e) => {
+                if (!isDragging) return;
+                isDragging = false;
+                const diffX = e.clientX - startX;
+                if (Math.abs(diffX) > 36) {
+                    rotateStack(stackKey, diffX < 0 ? 1 : -1);
+                }
+            });
+
+            container.addEventListener('pointercancel', () => {
+                isDragging = false;
+            });
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            // 1. Render Top & Bottom Label-Free 9:16 Marquees
+            buildLabelFreeMarquee('top-marquee-track', topMarqueeVideos);
+            buildLabelFreeMarquee('bottom-marquee-track', bottomMarqueeVideos);
+
+            // 2. Initialize Stacked Depth Carousels & Swipe Gestures
+            updateStackLayout('throwback');
+            updateStackLayout('current');
+            bindStackSwipe('throwback');
+            bindStackSwipe('current');
+
+            // 3. Choreographed One-by-One Entrance Sequence on Load
+            const navbar = document.getElementById('navbar');
+            const topCards = document.querySelectorAll('#top-marquee-track .marquee-card-entrance');
+            const bottomCards = document.querySelectorAll('#bottom-marquee-track .marquee-card-entrance');
+
+            const heroName = document.getElementById('hero-name');
+            const heroDivider = document.getElementById('hero-divider');
+            const heroRole = document.getElementById('hero-role');
+            const metric1 = document.getElementById('metric-1');
+            const metric2 = document.getElementById('metric-2');
+            const metric3 = document.getElementById('metric-3');
+            const heroCta = document.getElementById('hero-cta-wrap');
+
+            // Navbar fades in first
+            setTimeout(() => navbar?.classList.add('is-visible'), 60);
+
+            // Animate each video card one-by-one into the page
+            topCards.forEach((card) => {
+                const idx = parseInt(card.getAttribute('data-card-index') || '0', 10);
+                setTimeout(() => card.classList.add('entered'), 140 + idx * 110);
+            });
+
+            bottomCards.forEach((card) => {
+                const idx = parseInt(card.getAttribute('data-card-index') || '0', 10);
+                setTimeout(() => card.classList.add('entered'), 240 + idx * 110);
+            });
+
+            // Animate Cursive Name -> Pink Divider -> Title -> Metrics one by one -> Book a Call button
+            setTimeout(() => heroName?.classList.add('is-visible'), 420);
+            setTimeout(() => heroDivider?.classList.add('is-visible'), 540);
+            setTimeout(() => heroRole?.classList.add('is-visible'), 640);
+            setTimeout(() => metric1?.classList.add('is-visible'), 780);
+            setTimeout(() => metric2?.classList.add('is-visible'), 900);
+            setTimeout(() => metric3?.classList.add('is-visible'), 1020);
+            setTimeout(() => heroCta?.classList.add('is-visible'), 1160);
+
+            // 4. Scroll-Up Reveal Observer for Story Chapters & Portfolio Rows
+            const scrollElements = document.querySelectorAll('.scroll-reveal');
+            const revealObserver = new IntersectionObserver((entries) => {
+                entries.forEach((entry) => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('in-view');
+                    }
+                });
+            }, { threshold: 0.16 });
+
+            scrollElements.forEach((el) => revealObserver.observe(el));
+        });
+
+        // Manual Horizontal Portfolio Track Scrolling
+        function scrollPortfolioRow(trackId, direction) {
+            const track = document.getElementById(trackId);
+            if (!track) return;
+            track.scrollBy({ left: direction * 340, behavior: 'smooth' });
+        }
+
+        // Booking Modal Controls
+        function openBookingModal() {
+            const modal = document.getElementById('booking-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeBookingModal() {
+            const modal = document.getElementById('booking-modal');
+            modal.classList.remove('flex');
+            modal.classList.add('hidden');
+        }
+
+        // Adaptive Video Lightbox (9:16 Portrait vs 16:9 Landscape)
+        function openMediaLightbox(src, orientation = 'portrait') {
+            const modal = document.getElementById('media-lightbox');
+            const frame = document.getElementById('lightbox-frame');
+            const player = document.getElementById('lightbox-video-player');
+
+            if (orientation === 'landscape') {
+                frame.className = 'w-full max-w-4xl aspect-video rounded-3xl overflow-hidden border border-white/20 bg-black shadow-2xl';
+            } else {
+                frame.className = 'w-full max-w-[360px] aspect-[9/16] rounded-3xl overflow-hidden border border-white/20 bg-black shadow-2xl';
+            }
+
+            player.src = src;
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            player.play().catch(() => {});
+        }
+
+        function closeMediaLightbox() {
+            const modal = document.getElementById('media-lightbox');
+            const player = document.getElementById('lightbox-video-player');
+            player.pause();
+            player.src = '';
+            modal.classList.remove('flex');
+            modal.classList.add('hidden');
+        }
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                closeBookingModal();
+                closeMediaLightbox();
+            }
+        });
+    </script>
+</body>
+</html>
