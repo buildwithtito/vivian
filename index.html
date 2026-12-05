@@ -1141,11 +1141,11 @@
     <!-- CHOREOGRAPHY, SYNCHRONIZED STORY CAROUSEL, CATEGORY FILTERS & INQUIRY SCRIPT -->
     <script>
         const topMarqueeVideos = [
-            'media/vivold1.mp4',
-            'media/vivold2.mp4',
-            'media/vivold3.mp4',
-            'media/vivold4.mp4',
-            'media/vivold5.mp4'
+            'media/vivnew1.mp4',
+            'media/vivnew2.mp4',
+            'media/vivnew3.mp4',
+            'media/vivnew4.mp4',
+            'media/vivnew5.mp4'
         ];
 
         const bottomMarqueeVideos = [
@@ -1183,44 +1183,42 @@
             container.innerHTML = renderHalf(false) + renderHalf(true);
         }
 
-        // Client Reviews Data & Seamless Text-Only Marquee Builder
-        const clientReviews = [
+        const clientReviewScreenshots = [
             {
-                name: "Tunde Adeyemi",
-                quote: "Vivian turned raw talking-head footage into our highest-performing reel this quarter. Retention jumped immediately."
+                src: "media/reviews/review(1).jpeg",
+                alt: "Instagram Reel analytics and WhatsApp message from Chidera"
             },
             {
-                name: "Chioma Okafor",
-                quote: "Clean pacing, sharp instinct for hooks, and zero back-and-forth. She knows exactly what holds attention."
+                src: "media/reviews/review (2).jpeg",
+                alt: "WhatsApp message from ABI praising first-draft quality"
             },
             {
-                name: "David Mensah",
-                quote: "Our YouTube watch time doubled within three uploads after handing our edits over to Vivian."
+                src: "media/reviews/review (3).jpeg",
+                alt: "Instagram DM from Chidfavs sharing trial reel views and feedback"
             },
             {
-                name: "Zainab Bello",
-                quote: "Fast turnaround without sacrificing taste. Every cut feels intentional and elevated."
+                src: "media/reviews/review (4).jpeg",
+                alt: "WhatsApp message from Chidera celebrating 100k views"
             },
             {
-                name: "Kemi Balogun",
-                quote: "She took a chaotic camera roll and shaped it into a brand story that actually converted."
+                src: "media/reviews/review (5).jpeg",
+                alt: "WhatsApp message from Ruthie Nestuge loving the vlog edit"
             }
         ];
 
-        function buildReviewsMarquee(containerId, reviews) {
+        function buildReviewsMarquee(containerId, screenshots) {
             const container = document.getElementById(containerId);
             if (!container) return;
 
             const renderHalf = (isClone) => `
-                <div class="flex flex-nowrap shrink-0 items-stretch gap-5 pr-5" ${isClone ? 'aria-hidden="true"' : ''}>
-                    ${reviews.map((item) => `
-                        <article class="w-[290px] sm:w-[330px] shrink-0 rounded-2xl bg-[#111114] border border-white/10 p-5 flex flex-col justify-between gap-4 hover:border-[#FF3B8B]/40 transition-colors">
-                            <p class="text-sm text-zinc-300 leading-relaxed">“${item.quote}”</p>
-                            <div class="flex items-center gap-2">
-                                <span class="w-1.5 h-1.5 rounded-full bg-[#FF3B8B]"></span>
-                                <span class="font-sf-lead text-xs font-bold tracking-tight text-white">${item.name}</span>
-                            </div>
-                        </article>
+                <div class="flex flex-nowrap shrink-0 items-center gap-5 pr-5 h-[340px] sm:h-[380px]" ${isClone ? 'aria-hidden="true"' : ''}>
+                    ${screenshots.map((item) => `
+                        <figure class="h-full shrink-0 rounded-2xl overflow-hidden border border-white/10 bg-[#111114] hover:border-[#FF3B8B]/40 transition-colors">
+                            <img src="${item.src}"
+                                 alt="${item.alt}"
+                                 loading="lazy"
+                                 class="h-full w-auto max-w-none object-contain block">
+                        </figure>
                     `).join('')}
                 </div>
             `;
@@ -1434,7 +1432,7 @@
             // 1. Render Top & Bottom Stagnant 9:16 Marquees + Reviews Marquee
             buildLabelFreeMarquee('top-marquee-track', topMarqueeVideos);
             buildLabelFreeMarquee('bottom-marquee-track', bottomMarqueeVideos);
-            buildReviewsMarquee('reviews-marquee-track', clientReviews);
+            buildReviewsMarquee('reviews-marquee-track', clientReviewScreenshots);
 
             // 2. Initialize Synchronized Story Stack & Swipe Gestures
             updateStoryStackLayout();
